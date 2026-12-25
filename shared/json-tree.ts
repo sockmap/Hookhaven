@@ -9,7 +9,6 @@ export type JsonResult = { ok: true; node: JsonNode } | { ok: false; message: st
 
 const maxDepth = 400;
 const numberPattern = /-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?/y;
-const stringPattern = /"(?:[^"\\\u0000-\u001f]|\\(?:["\\/bfnrt]|u[0-9a-fA-F]{4}))*"/y;
 
 class JsonSyntaxProblem extends Error {
   readonly offset: number;
@@ -70,16 +69,22 @@ class Reader {
   }
 
   private readString(): string {
-    stringPattern.lastIndex = this.position;
-    let match: RegExpExecArray | null;
-    try {
-      match = stringPattern.exec(this.text);
-    } catch {
-      this.fail("String is too long to read");
+    let end = this.position + 1;
+    for (;;) {
+      end = this.text.indexOf('"', end);
+      if (end < 0) this.fail("Invalid string");
+      let backslashes = 0;
+      while (this.text[end - 1 - backslashes] === "\\") backslashes += 1;
+      end += 1;
+      if (backslashes % 2 === 0) break;
     }
-    if (!match) this.fail("Invalid string");
-    this.position += match[0].length;
-    return JSON.parse(match[0]) as string;
+    try {
+      const value = JSON.parse(this.text.slice(this.position, end)) as string;
+      this.position = end;
+      return value;
+    } catch {
+      this.fail("Invalid string");
+    }
   }
 
   private readObject(depth: number): JsonNode {
@@ -130,4 +135,31 @@ export function scalarText(node: JsonNode): string | null {
   if (node.kind === "number") return node.source;
   if (node.kind === "literal") return node.value;
   return null;
+}
+
+export interface JsonStyle {
+  indent: number;
+  itemSeparator: string;
+  keySeparator: string;
+  escapeSlashes?: boolean;
+}
+
+export function serializeJson(node: JsonNode, style: JsonStyle, level = 0): string {
+  const scalar = scalarText(node);
+  if (scalar !== null) return style.escapeSlashes ? scalar.replaceAll("/", "\\/") : scalar;
+  const isObject = node.kind === "object";
+  const parts = isObject
+    ? node.entries.map(
+        ([key, value]) =>
+          serializeJson({ kind: "string", value: key }, style) + style.keySeparator + serializeJson(value, style, level + 1),
+      )
+    : node.kind === "array"
+      ? node.items.map((item) => serializeJson(item, style, level + 1))
+      : [];
+  const [open, close] = isObject ? ["{", "}"] : ["[", "]"];
+  if (parts.length === 0) return open + close;
+  if (style.indent === 0) return open + parts.join(style.itemSeparator) + close;
+  const inner = " ".repeat(style.indent * (level + 1));
+  const outer = " ".repeat(style.indent * level);
+  return `${open}\n${inner}${parts.join(`,\n${inner}`)}\n${outer}${close}`;
 }

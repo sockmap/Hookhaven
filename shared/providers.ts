@@ -11,6 +11,7 @@ export interface SignatureScheme {
   algorithm: HashAlgorithm;
   encoding: SignatureEncoding;
   signatureHeader: string;
+  alternateHeader: string | null;
   layout: "plain" | "pairs" | "list";
   prefix: string;
   template: string;
@@ -29,6 +30,7 @@ export const builtInSchemes: Record<Exclude<ProviderId, "none" | "custom">, Sign
     algorithm: "sha256",
     encoding: "hex",
     signatureHeader: "X-Hub-Signature-256",
+    alternateHeader: null,
     layout: "plain",
     prefix: "sha256=",
     template: "{body}",
@@ -45,6 +47,7 @@ export const builtInSchemes: Record<Exclude<ProviderId, "none" | "custom">, Sign
     algorithm: "sha256",
     encoding: "hex",
     signatureHeader: "Stripe-Signature",
+    alternateHeader: null,
     layout: "pairs",
     prefix: "v1",
     template: "{timestamp}.{body}",
@@ -61,6 +64,7 @@ export const builtInSchemes: Record<Exclude<ProviderId, "none" | "custom">, Sign
     algorithm: "sha256",
     encoding: "hex",
     signatureHeader: "X-Slack-Signature",
+    alternateHeader: null,
     layout: "plain",
     prefix: "v0=",
     template: "v0:{timestamp}:{body}",
@@ -77,6 +81,7 @@ export const builtInSchemes: Record<Exclude<ProviderId, "none" | "custom">, Sign
     algorithm: "sha256",
     encoding: "base64",
     signatureHeader: "X-Shopify-Hmac-Sha256",
+    alternateHeader: "Shopify-Hmac-Sha256",
     layout: "plain",
     prefix: "",
     template: "{body}",
@@ -93,6 +98,7 @@ export const builtInSchemes: Record<Exclude<ProviderId, "none" | "custom">, Sign
     algorithm: "sha256",
     encoding: "base64",
     signatureHeader: "webhook-signature",
+    alternateHeader: null,
     layout: "list",
     prefix: "v1,",
     template: "{id}.{timestamp}.{body}",
@@ -109,6 +115,7 @@ export const builtInSchemes: Record<Exclude<ProviderId, "none" | "custom">, Sign
     algorithm: "sha256",
     encoding: "hex",
     signatureHeader: "Linear-Signature",
+    alternateHeader: null,
     layout: "plain",
     prefix: "",
     template: "{body}",
@@ -142,6 +149,7 @@ export function schemeFor(provider: ProviderId, custom: CustomScheme): Signature
     algorithm: custom.algorithm,
     encoding: custom.encoding,
     signatureHeader: custom.signatureHeader,
+    alternateHeader: null,
     layout: "plain",
     prefix: custom.prefix,
     template: custom.template,

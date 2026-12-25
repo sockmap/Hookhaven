@@ -98,7 +98,7 @@ export function diffJson(left: JsonNode, right: JsonNode, path = "$"): ValueChan
   const changes: ValueChange[] = [];
   for (const [childKey, child] of leftChildren) {
     const other = rightChildren.get(childKey);
-    if (other) changes.push(...diffJson(child, other, childKey));
+    if (other) for (const change of diffJson(child, other, childKey)) changes.push(change);
     else changes.push({ kind: "removed", path: childKey, left: renderNode(child), right: null });
   }
   for (const [childKey, child] of rightChildren) {
