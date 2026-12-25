@@ -1,0 +1,85 @@
+@import "tailwindcss";
+
+:root {
+  --deck: #e3eafb;
+  --panel: #ffffff;
+  --ink: #0a1b47;
+  --muted: #45557f;
+  --rule: #0a1b47;
+  --band: #ffc91f;
+  --band-ink: #0a1b47;
+  --rail: #0f2a6b;
+  --alarm-text: #b8121c;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --deck: #07122f;
+    --panel: #0e1e4c;
+    --ink: #f3f6ff;
+    --muted: #afbde6;
+    --rule: #4b69bd;
+    --band: #122a6c;
+    --band-ink: #ffc91f;
+    --rail: #0a1739;
+    --alarm-text: #ff9a9d;
+  }
+}
+
+@theme inline {
+  --color-deck: var(--deck);
+  --color-panel: var(--panel);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-rule: var(--rule);
+  --color-band: var(--band);
+  --color-band-ink: var(--band-ink);
+  --color-rail: var(--rail);
+  --color-alarm: #d3202a;
+  --color-alarm-text: var(--alarm-text);
+  --color-sun: #ffc91f;
+  --color-navy: #0a1b47;
+  --font-sans: "Gabarito Variable", sans-serif;
+  --font-mono: "Martian Mono Variable", monospace;
+  --font-sign: "Bungee", sans-serif;
+}
+
+body {
+  background: var(--deck);
+  color: var(--ink);
+  font-family: var(--font-sans);
+}
+
+button {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-alarm);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px #fff;
+}
+
+.swallowtail {
+  clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 50%, 100% 100%, 0 100%);
+}
+
+.field {
+  width: 100%;
+  border: 3px solid var(--rule);
+  background: var(--panel);
+  color: var(--ink);
+  padding: 0.5rem 0.65rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hoisted {
+    animation: hoist 260ms ease-out;
+  }
+  @keyframes hoist {
+    from {
+      transform: translateY(10px);
+      opacity: 0;
+    }
+  }
+}
