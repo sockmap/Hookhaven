@@ -1,12 +1,12 @@
-node_modules/
-dist/
 *.db
 *.db-shm
 *.db-wal
-run.json
-.env
-.env.*
 *.log
 .DS_Store
+.env
+.env.*
 coverage/
+dist/
+node_modules/
+run.json
 test-output/

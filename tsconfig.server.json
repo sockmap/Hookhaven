@@ -1,6 +1,8 @@
 {
   "extends": "./tsconfig.json",
   "compilerOptions": {
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
     "lib": ["ES2024", "DOM"],
     "allowImportingTsExtensions": false,
     "rewriteRelativeImportExtensions": true,
