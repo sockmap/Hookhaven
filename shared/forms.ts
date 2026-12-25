@@ -97,15 +97,13 @@ export function parseMultipart(contentType: string, bytes: Uint8Array): Multipar
   const delimiter = new TextEncoder().encode(`--${boundary}`);
   const lineDelimiter = new TextEncoder().encode(`\r\n--${boundary}`);
   const parts: MultipartPart[] = [];
-  let start = -1;
-  let search = 0;
   const opening = indexOfBytes(bytes, delimiter, 0);
   if (opening < 0) return { ok: false, message: "The boundary from the Content-Type header never appears in the body." };
   const first = delimiterEnd(bytes, opening + delimiter.length);
   if (!first) return { ok: false, message: "The opening boundary is not followed by a line break." };
   if (first.closing) return { ok: true, parts, complete: true };
-  start = first.next;
-  search = Math.max(0, first.next - 2);
+  let start = first.next;
+  let search = Math.max(0, first.next - 2);
   while (parts.length < maxParts) {
     const found = indexOfBytes(bytes, lineDelimiter, search);
     if (found < 0) {

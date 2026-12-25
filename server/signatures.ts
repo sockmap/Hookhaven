@@ -1,4 +1,4 @@
-import { createHash, createHmac, randomUUID, timingSafeEqual } from "node:crypto";
+import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { decodeUtf8 } from "../shared/body-kind.ts";
 import { parseJsonTree, serializeJson } from "../shared/json-tree.ts";
 import type { SignatureScheme } from "../shared/providers.ts";
@@ -390,25 +390,4 @@ export function diagnose(context: VerificationContext, message: SignedMessage): 
   const headline = verdict === "valid" ? `Signed by the holder of the ${scheme.label} secret` : time.title;
   const matchedKey = decodeSecret(secrets[match]!, scheme.secretEncoding)!;
   return { verdict, headline, certainty: "proven", steps, expected: digest(scheme.algorithm, matchedKey, messageFor(scheme, read, message.body)).toString(scheme.encoding), received: read.signatures };
-}
-
-export function signHeaders(scheme: SignatureScheme, secret: string, headers: HeaderPair[], body: Buffer, now: number): HeaderPair[] {
-  const key = decodeSecret(secret, scheme.secretEncoding);
-  if (!key) throw new Error("The saved secret cannot be decoded, so the request cannot be signed.");
-  const replaced = [scheme.signatureHeader, scheme.alternateHeader ?? ""];
-  if (scheme.timestamp?.from === "header") replaced.push(scheme.timestamp.name);
-  const dropped = new Set(replaced.map((name) => name.toLowerCase()));
-  const kept = headers.filter(([name]) => !dropped.has(name.toLowerCase()));
-  const timestamp = scheme.timestamp?.unit === "ms" ? String(now) : String(Math.floor(now / 1000));
-  let id = "";
-  if (scheme.idHeader) {
-    const existing = headerValues(kept, scheme.idHeader)[0];
-    id = existing ?? `msg_${randomUUID().replaceAll("-", "")}`;
-    if (!existing) kept.push([scheme.idHeader, id]);
-  }
-  const signature = digest(scheme.algorithm, key, buildMessage(scheme.template, body, timestamp, id)).toString(scheme.encoding);
-  if (scheme.timestamp?.from === "header") kept.push([scheme.timestamp.name, timestamp]);
-  const { name } = presentHeader(scheme, headers);
-  const value = scheme.layout === "pairs" ? `t=${timestamp},${scheme.prefix}=${signature}` : scheme.prefix + signature;
-  return [...kept, [name, value]];
 }
