@@ -83,3 +83,8 @@ button {
     }
   }
 }
+
+.field::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
